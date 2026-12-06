@@ -4,7 +4,7 @@
 # TOTEM ZMK Configuration
 
 ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM), a 38-key split
-column-staggered keyboard on Seeed XIAO BLE (nRF52840). Four layers: BASE, NAV, SYM, FUN.
+column-staggered keyboard on Seeed XIAO BLE (nRF52840). Five layers: BASE, NAV, SYM, FUN, EDIT.
 
 The keymap is drawn at [docs.lilfeelz.org/totem](https://docs.lilfeelz.org/totem/).
 

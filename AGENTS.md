@@ -23,9 +23,9 @@ Do not repeat the table here.
 
 ## Custom Behaviors
 
-- **Hold-taps**: stock `&mt` (150ms) on BASE pos 19, NAV and SYM home rows; stock `&lt` (150ms) on left middle thumb (`&lt 1 BACKSPACE`, pos 33) and right middle thumb (`&lt 2 ESCAPE`, pos 36); `&shift_lock` (150ms) on outer pinkies (`&shift_lock FUN LSHIFT`, pos 20, 31), hold FUN, tap toggles a latched left Shift.
-- **Mod-morphs (5)**: `comma_semicolon`, `period_colon`, `cmd_tab` (TAB -> F21 with GUI), `cmd_stb` (LS(TAB) -> F22 with GUI), `bwd_dwd`.
-- **Combos (5)**: `enter` (16 17), `bs_df` (12 13), `caps_word` (32 37, outer thumbs) on BASE; `cmd_shift_nav` (12 13, NAV) and `cmd_shift_sym` (16 17, SYM) hold Cmd+Shift. See `docs/totem/keymap.md#combos`.
+- **Hold-taps**: stock `&mt` (150ms) on BASE pos 19, NAV and SYM home rows; stock `&lt` (150ms) on left middle thumb (`&lt 1 RET`, pos 33) and right middle thumb (`&lt 2 ESCAPE`, pos 36); `&bs_tap` (150ms) on the D+F and J+K combos, tap Backspace, hold EDIT; `&shift_lock` (150ms) on outer pinkies (`&shift_lock FUN LSHIFT`, pos 20, 31), hold FUN, tap toggles a latched left Shift.
+- **Mod-morphs (4)**: `comma_semicolon`, `period_colon`, `cmd_tab` (TAB -> F21 with GUI), `cmd_stb` (LS(TAB) -> F22 with GUI).
+- **Combos (5)**: `bs_df` (12 13) and `bs_jk` (16 17), `caps_word` (32 37, outer thumbs) on BASE; `cmd_shift_nav` (12 13, NAV) and `cmd_shift_sym` (16 17, SYM) hold Cmd+Shift. See `docs/totem/keymap.md#combos`.
 - **Macro**: `cmd_shift` presses LSHIFT+LGUI until release, the pair's Cmd+Shift.
 
 ## Commands
