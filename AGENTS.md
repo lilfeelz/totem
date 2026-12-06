@@ -38,7 +38,7 @@ make update       # re-sync config, fetch ZMK at west.yml revision
 make clean        # remove build/ and ~/.cache/zmk-totem/build
 ```
 
-Isolated west workspace lives at `~/.cache/zmk-totem` with Zephyr SDK 0.17.0 at `~/zephyr-sdk-0.17.0`. First-time setup: README "Build".
+Isolated west workspace lives at `~/.cache/zmk-totem` with Zephyr SDK 0.17.0 at `~/zephyr-sdk-0.17.0`. First-time setup: `docs/totem/flashing.md`.
 CI builds firmware (`.github/workflows/zmk-build.yml`) and renders the SVG + HonKit site (`.github/workflows/zmk-docs.yml`).
 
 ## Layout Counterparts
