@@ -33,3 +33,28 @@ CI builds in an isolated west workspace on push to `main`. Firmware artifacts li
 ## Debugging
 
 The BT_SEL profile switch can hang. To read the USB log, flash the UF2 from the `totem_left_debug-xiao_ble__zmk-zmk` artifact of the latest [zmk-build](https://github.com/lilfeelz/totem/actions/workflows/zmk-build.yml) run.
+
+## Build targets
+
+| Shield           | Board           |
+| ---------------- | --------------- |
+| `totem_left`     | `xiao_ble//zmk` |
+| `totem_right`    | `xiao_ble//zmk` |
+| `settings_reset` | `xiao_ble//zmk` |
+
+## Repository structure
+
+- `config/totem.keymap`: root keymap (source of truth)
+- `config/totem.conf`: board config (sleep, BT, idle)
+- `config/west.yml`: west manifest (ZMK pinned to a main commit)
+- `config/boards/shields/totem/`: shield definition (dtsi, overlay, Kconfig)
+- `build.yaml`: CI build matrix
+- `docs/`: HonKit documentation site
+- `keymap_drawer.config.yaml`: SVG rendering config
+
+## Docs preview
+
+```sh
+npm install honkit
+npx honkit serve docs  # http://localhost:4000
+```
