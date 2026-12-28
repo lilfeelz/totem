@@ -12,6 +12,8 @@ on:
       - package.json
       - keymap_drawer.config.yaml
       - config/totem.keymap
+      - config/info.json
+      - editor/**
       - .github/workflows/zmk-docs.yml
   workflow_dispatch:
 
@@ -40,7 +42,17 @@ jobs:
           keymap -c keymap_drawer.config.yaml parse -z config/totem.keymap -o /tmp/keymap.yaml
           keymap -c keymap_drawer.config.yaml draw /tmp/keymap.yaml -o docs/totem/images/keymap.svg
 
+      - name: editor tests
+        run: node --test editor/test/*.test.js
+
       - run: npx --yes honkit@6.2.2 build ./docs "$PWD/site" # HonKit resolves a relative output path against the book root
+
+      - name: copy editor
+        run: |
+          mkdir -p "$PWD/site/editor/defaults"
+          cp editor/index.html editor/app.js editor/style.css "$PWD/site/editor/"
+          cp -R editor/lib "$PWD/site/editor/lib"
+          cp config/totem.keymap config/info.json keymap_drawer.config.yaml "$PWD/site/editor/defaults/"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

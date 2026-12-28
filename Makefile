@@ -1,11 +1,12 @@
 # Local firmware build in an isolated west workspace, as CI does (zmk-build.yml).
 # One-time setup: README "Build".
 W ?= $(HOME)/.cache/zmk-totem
+PORT ?= 4173
 export ZEPHYR_SDK_INSTALL_DIR ?= $(HOME)/zephyr-sdk-0.17.0
 export ZEPHYR_TOOLCHAIN_VARIANT = zephyr
 SHIELDS = totem_left totem_right settings_reset
 
-.PHONY: all update validate clean $(SHIELDS)
+.PHONY: all update validate edit test clean $(SHIELDS)
 all: $(SHIELDS)
 
 # Re-sync config and fetch ZMK at the pinned revision.
@@ -23,6 +24,13 @@ $(SHIELDS):
 
 validate:
 	uvx --from keymap-drawer keymap parse -z config/totem.keymap -o /dev/null
+
+edit:
+	@echo "http://127.0.0.1:$(PORT)/editor/"
+	python3 -m http.server $(PORT) --bind 127.0.0.1
+
+test:
+	node --test editor/test/*.test.js
 
 clean:
 	rm -rf build $(W)/build

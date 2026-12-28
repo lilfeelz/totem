@@ -6,3 +6,4 @@ Keyboard firmware configurations.
   - [Keymap](totem/keymap.md)
   - [Hardware](totem/hardware.md)
   - [Building and flashing](totem/flashing.md)
+  - [Keymap Editor](https://docs.lilfeelz.org/totem/editor/)

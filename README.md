@@ -7,11 +7,14 @@ ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM), a 38-key spl
 column-staggered keyboard on Seeed XIAO BLE (nRF52840). Four layers: BASE, NAV, SYM, FUN.
 
 The keymap is drawn at [docs.lilfeelz.org/totem](https://docs.lilfeelz.org/totem/).
+The visual editor is published at [docs.lilfeelz.org/totem/editor/](https://docs.lilfeelz.org/totem/editor/) (enable `brave://flags/#file-system-access-api` in Brave for direct disk saves; clipboard, paste, drag-drop, and download work without it). Keyboard highlights: `Left`/`Right` jump halves, `H`/`L`/`[`/`]`/`1`-`9` switch layers, `hjkl` move keys, `s` hints, `Enter` edit, `.` repeat, `g c` combos, `g b` behaviors, `g l` layers, `g r` raw labels, `g d` diff, `:paste`/`:copy`/`:source`.
 
 ## Quickstart
 
 ```sh
 $EDITOR config/totem.keymap
+make edit       # open the local keyboard-driven editor in Brave
+make test       # run editor unit tests
 make validate   # parse the keymap
 make            # build/{totem_left,totem_right,settings_reset}.uf2
 ```
@@ -22,10 +25,8 @@ CI builds the firmware on every push. Toolchain setup and flashing:
 ## Layout
 
 ```text
-config/totem.keymap   the keymap
-config/totem.conf     sleep, Bluetooth, idle
-config/west.yml       ZMK pin
-config/boards/        shield definition
+config/               keymap, conf, west pin, shield definition
+editor/               zero-backend keyboard-driven keymap editor
 docs/                 HonKit docs site (npx honkit serve docs)
 ```
 
