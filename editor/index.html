@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOTEM Keymap Editor</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <nav class="layers" id="layers" aria-label="Layers"></nav>
+        <div class="top-right">
+          <span class="source-badge" id="source-badge">loading</span>
+          <button class="btn" id="btn-open" type="button" title="g o">open</button>
+          <button class="btn" id="btn-behaviors" type="button" title="g b">behaviors</button>
+          <button class="btn" id="btn-combos" type="button" title="g c">combos</button>
+          <button class="btn" id="btn-diff" type="button" title="g d">diff</button>
+          <button class="btn primary" id="btn-save" type="button" title="Ctrl+S">save</button>
+          <button class="btn" id="btn-help" type="button" title="?">?</button>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" hidden>
+        <span id="banner-text"></span>
+        <div>
+          <button class="btn primary" id="banner-action" type="button">reconnect</button>
+          <button class="btn" id="banner-dismiss" type="button">dismiss</button>
+        </div>
+      </div>
+
+      <main class="stage">
+        <svg id="board" class="board" role="img" aria-label="TOTEM keyboard layout"></svg>
+        <div class="combo-strip" id="combo-strip" hidden></div>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="mode-pill" id="mode-pill">normal</span>
+          <span id="status-pos">pos 0</span>
+          <span class="status-raw" id="status-raw"></span>
+          <span class="status-msg" id="status-msg"></span>
+        </div>
+        <div class="status-right">
+          <span id="status-yank"></span>
+          <span id="status-keys">Left/Right half  H/L layer  hjkl move  s hint  Enter edit  . repeat  gc/gb/gl/gd  : cmd  ? help</span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="ov-back" id="ov-back" hidden>
+      <div class="ov" id="ov" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <input type="file" id="file-input" accept=".keymap,.dtsi,.txt" hidden />
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

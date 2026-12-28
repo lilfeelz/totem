@@ -14,6 +14,7 @@ Hold-tap defaults live in `&mt {};` and `&lt {};`, custom behaviors in `/behavio
 - `config/west.yml`: west manifest (ZMK revision, pinned to a main commit)
 - `config/info.json`: layout metadata (keymap-drawer TOTEM geometry)
 - `config/boards/shields/totem/`: shield definitions (`totem_left.overlay`, `totem_right.overlay`, `totem.dtsi`)
+- `editor/`: zero-backend browser ES-module keymap editor (with `editor/lib/` and `editor/test/`)
 
 ## Layers
 
@@ -31,6 +32,8 @@ Do not repeat the table here.
 ## Commands
 
 ```sh
+make edit         # serve editor/ at http://127.0.0.1:4173/editor/
+make test         # run node --test editor/test/*.test.js
 make validate     # parse config/totem.keymap with keymap-drawer
 make              # build build/{totem_left,totem_right,settings_reset}.uf2
 make totem_left   # build one shield
