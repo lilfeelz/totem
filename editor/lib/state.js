@@ -1,6 +1,7 @@
 // Pure UI state, spatial navigation, hint mapping, and undo/redo transitions.
 
-import { parseBinding, parseKeymap, spliceKeymap, validateBehaviorBlock } from './keymap.js'
+import { formatBindingRaw, parseBinding, parseKeymap, resolveInt, spliceKeymap, validateBehaviorBlock } from './keymap.js'
+import { mergeBehaviors } from './zmk-catalog.js'
 
 export const HINT_CHARS = [
   // Row 0 (0-9)
@@ -125,6 +126,7 @@ export function buildSpatialNav(layout) {
  */
 function snapshot(state) {
   return {
+    sourceText: state.sourceText,
     layers: state.model.layers.map((l) => ({
       ...l,
       labelPropSpan: l.labelPropSpan ? { ...l.labelPropSpan } : null,
@@ -158,6 +160,10 @@ function snapshot(state) {
  * @param {ReturnType<typeof snapshot>} snap
  */
 function restore(state, snap) {
+  if (snap.sourceText && snap.sourceText !== state.sourceText) {
+    state.sourceText = snap.sourceText
+    state.model = parseKeymap(snap.sourceText)
+  }
   state.model.layers = snap.layers.map((l) => ({
     ...l,
     labelPropSpan: l.labelPropSpan ? { ...l.labelPropSpan } : null,
@@ -192,6 +198,7 @@ export function createState({ baselineText, info, drawerConfig, sourceLabel = 'd
   const model = parseKeymap(baselineText)
   return {
     baselineText,
+    sourceText: baselineText,
     model,
     info,
     layout,
@@ -398,6 +405,36 @@ export function deleteLayer(state, idx) {
   if (idx === 0) throw new Error('Cannot delete BASE layer (index 0)')
   if (state.model.layers.length <= 1) throw new Error('Cannot delete the only layer')
   if (idx < 0 || idx >= state.model.layers.length) return false
+
+  const layerBehaviorRefs = new Set(
+    mergeBehaviors(state.model.behaviors)
+      .filter((b) => b.paramKinds?.[0] === 'layer')
+      .map((b) => b.ref),
+  )
+  const targetLabel = state.model.layers[idx].label
+  const defines = state.model.defines
+
+  for (const [li, l] of state.model.layers.entries()) {
+    if (li === idx) continue
+    for (const [pos, b] of l.bindings.entries()) {
+      if (!layerBehaviorRefs.has(b.behavior) || b.params.length === 0) continue
+      const target = resolveInt(b.params[0], defines)
+      if (target === idx) {
+        throw new Error(`Cannot delete ${targetLabel}: referenced by ${l.label} [${pos}] (${b.raw})`)
+      }
+    }
+  }
+  for (const c of state.model.combos) {
+    const survives = c.layers.length === 0 || c.layers.some((li) => li !== idx)
+    if (!survives) continue
+    const cb = parseBinding(c.bindings)
+    if (!layerBehaviorRefs.has(cb.behavior) || cb.params.length === 0) continue
+    const target = resolveInt(cb.params[0], defines)
+    if (target === idx) {
+      throw new Error(`Cannot delete ${targetLabel}: referenced by combo ${c.name} (${c.bindings})`)
+    }
+  }
+
   pushUndo(state)
   state.model.layers.splice(idx, 1)
   const nextDirty = new Set()
@@ -409,10 +446,32 @@ export function deleteLayer(state, idx) {
   state.model.layers.forEach((l, i) => {
     if (l.index !== i && !l.hasLabelProp) l.labelDirty = true
     l.index = i
+    for (const [pos, b] of l.bindings.entries()) {
+      if (!layerBehaviorRefs.has(b.behavior) || b.params.length === 0) continue
+      const target = resolveInt(b.params[0], defines)
+      if (target > idx) {
+        const nextParams = [String(target - 1), ...b.params.slice(1)]
+        l.bindings[pos] = parseBinding(formatBindingRaw(b.behavior, nextParams))
+        state.dirtyLayers.add(i)
+      }
+    }
   })
+  const nextCombos = []
   for (const c of state.model.combos) {
-    c.layers = c.layers.filter((li) => li !== idx).map((li) => (li > idx ? li - 1 : li))
+    const remaining = c.layers.filter((li) => li !== idx)
+    if (c.layers.length > 0 && remaining.length === 0) continue
+    c.layers = remaining.map((li) => (li > idx ? li - 1 : li))
+    const cb = parseBinding(c.bindings)
+    if (layerBehaviorRefs.has(cb.behavior) && cb.params.length > 0) {
+      const target = resolveInt(cb.params[0], defines)
+      if (target > idx) {
+        const nextParams = [String(target - 1), ...cb.params.slice(1)]
+        c.bindings = formatBindingRaw(cb.behavior, nextParams)
+      }
+    }
+    nextCombos.push(c)
   }
+  state.model.combos = nextCombos
   state.dirtyLayerStruct = true
   state.dirtyCombos = true
   if (state.layerIdx >= state.model.layers.length) {
@@ -467,8 +526,22 @@ export function redo(state) {
   return true
 }
 
+export function applyDraft(state, draftText) {
+  const parsed = parseKeymap(draftText)
+  pushUndo(state)
+  state.sourceText = draftText
+  state.model = parsed
+  state.dirtyLayers = new Set()
+  state.dirtyCombos = false
+  state.dirtyBehaviors = false
+  state.dirtyLayerStruct = false
+  state.swapMark = null
+  state.layerIdx = Math.min(state.layerIdx, Math.max(0, state.model.layers.length - 1))
+  return true
+}
+
 export function getSplicedText(state) {
-  return spliceKeymap(state.baselineText, state.model, {
+  return spliceKeymap(state.sourceText, state.model, {
     dirtyLayers: state.dirtyLayers,
     dirtyCombos: state.dirtyCombos,
     dirtyBehaviors: state.dirtyBehaviors,
@@ -478,11 +551,18 @@ export function getSplicedText(state) {
 }
 
 export function isDirty(state) {
-  return state.dirtyLayers.size > 0 || state.dirtyCombos || state.dirtyBehaviors || state.dirtyLayerStruct
+  return (
+    state.sourceText !== state.baselineText ||
+    state.dirtyLayers.size > 0 ||
+    state.dirtyCombos ||
+    state.dirtyBehaviors ||
+    state.dirtyLayerStruct
+  )
 }
 
 export function markSaved(state, savedText) {
   state.baselineText = savedText
+  state.sourceText = savedText
   state.model = parseKeymap(savedText)
   state.dirtyLayers = new Set()
   state.dirtyCombos = false
@@ -493,6 +573,7 @@ export function markSaved(state, savedText) {
 }
 
 export function resetState(state) {
+  state.sourceText = state.baselineText
   state.model = parseKeymap(state.baselineText)
   state.dirtyLayers = new Set()
   state.dirtyCombos = false

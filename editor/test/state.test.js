@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { unifiedDiff } from '../lib/diff.js'
 import { parseDrawerConfig } from '../lib/drawer.js'
 import {
   HINT_CHARS,
@@ -23,6 +24,8 @@ import {
   addBehaviorBlock,
   updateBehaviorBlock,
   deleteBehaviorBlock,
+  applyDraft,
+  resetState,
   undo,
   redo,
   getSplicedText,
@@ -105,7 +108,56 @@ test('shortcut query parser handles common modifier syntax', () => {
   assert.equal(parseShortcutQuery('cmd+c'), 'LG(C)')
   assert.equal(parseShortcutQuery('ls(lg(z))'), 'LS(LG(Z))')
   assert.equal(parseShortcutQuery('ctrl+alt+cmd+slash'), 'LC(LA(LG(SLASH)))')
+  assert.equal(parseShortcutQuery('cmd+dollar'), 'LG(DOLLAR)')
+  assert.equal(parseShortcutQuery('cmd+$'), 'LG(DOLLAR)')
+  assert.equal(parseShortcutQuery('cmd+%'), 'LG(PRCNT)')
   assert.equal(wrapModifiers('C', ['LS', 'LG']), 'LS(LG(C))')
+})
+
+test('deleteLayer guards references, rewrites shifted refs, and drops orphaned combos', () => {
+  const st = createState({ baselineText, info, drawerConfig })
+  assert.throws(() => deleteLayer(st, 2), /BASE \[36\]/)
+
+  assert.equal(setKeyBinding(st, 0, 36, '&kp ESCAPE'), true)
+  assert.equal(deleteLayer(st, 2), true)
+  assert.equal(st.model.layers.length, 3)
+  assert.equal(st.model.layers[0].bindings[20].raw, '&shift_lock 2 LSHIFT')
+  assert.equal(st.model.layers[0].bindings[31].raw, '&shift_lock 2 LSHIFT')
+  assert.equal(st.model.combos.some((c) => c.name === 'cmd_shift_sym'), false)
+  assert.equal(st.model.combos.some((c) => c.name === 'cmd_shift_nav'), true)
+
+  assert.equal(undo(st), true)
+  assert.equal(st.model.layers.length, 4)
+  assert.equal(st.model.layers[0].bindings[20].raw, '&shift_lock FUN LSHIFT')
+  assert.equal(st.model.layers[0].bindings[31].raw, '&shift_lock FUN LSHIFT')
+  assert.equal(st.model.combos.some((c) => c.name === 'cmd_shift_sym'), true)
+})
+
+test('applyDraft preserves baseline for diff, undo/redo, and resetState', () => {
+  const st = createState({ baselineText, info, drawerConfig })
+  const draftText = baselineText.replace('&kp Q', '&kp Z')
+  assert.equal(applyDraft(st, draftText), true)
+  assert.equal(st.baselineText, baselineText)
+  assert.equal(isDirty(st), true)
+  const diffText = unifiedDiff(st.baselineText, getSplicedText(st))
+  assert.ok(diffText.includes('-              &kp Q'))
+  assert.ok(diffText.includes('+              &kp Z'))
+
+  assert.equal(setKeyBinding(st, 0, 1, '&kp X'), true)
+  assert.equal(st.model.layers[0].bindings[1].raw, '&kp X')
+  assert.equal(undo(st), true)
+  assert.equal(st.model.layers[0].bindings[0].raw, '&kp Z')
+  assert.equal(st.model.layers[0].bindings[1].raw, '&kp W')
+  assert.equal(undo(st), true)
+  assert.equal(isDirty(st), false)
+  assert.equal(st.model.layers[0].bindings[0].raw, '&kp Q')
+  assert.equal(redo(st), true)
+  assert.equal(isDirty(st), true)
+  assert.equal(st.model.layers[0].bindings[0].raw, '&kp Z')
+
+  resetState(st)
+  assert.equal(isDirty(st), false)
+  assert.equal(getSplicedText(st), baselineText)
 })
 
 test('dot repeat, layer CRUD, behavior CRUD, combo rename/timeout, and undo/redo', () => {

@@ -159,13 +159,14 @@ function parseChildNodes(source, masked, start, end) {
       hStart++
       while (hStart < hEnd && /\s/.test(masked[hStart])) hStart++
       const header = masked.slice(hStart, hEnd).trim()
-      const nameMatch = header.match(/([A-Za-z_][A-Za-z0-9_@,-]*)$/)
-      const nodeName = nameMatch ? nameMatch[1] : header
+      const headerMatch = header.match(/(?:([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*)?([A-Za-z_][A-Za-z0-9_@,-]*)$/)
+      const dtLabel = headerMatch?.[1] ?? ''
+      const nodeName = headerMatch?.[2] ?? header
       let nodeEnd = close + 1
       let k = nodeEnd
       while (k < end && /\s/.test(masked[k])) k++
       if (masked[k] === ';') nodeEnd = k + 1
-      nodes.push({ name: nodeName, headerStart: hStart, openBrace: i, closeBrace: close, nodeEnd })
+      nodes.push({ label: dtLabel, name: nodeName, headerStart: hStart, openBrace: i, closeBrace: close, nodeEnd })
       i = nodeEnd
       continue
     }
@@ -548,8 +549,7 @@ export function parseKeymap(source) {
     const nodes = parseChildNodes(source, masked, behaviorsNode.openBrace + 1, behaviorsNode.closeBrace)
     if (nodes.length > 0) behaviorsIndent = lineIndent(source, nodes[0].headerStart)
     for (const n of nodes) {
-      const labelPart = n.name.includes(':') ? n.name.split(':')[0].trim() : n.name.trim()
-      const refName = labelPart.replace(/\s+/g, '')
+      const refName = (n.label || n.name).trim().replace(/\s+/g, '')
       const compatible = extractStringProp(source, masked, n.openBrace + 1, n.closeBrace, 'compatible')
       const label = extractStringProp(source, masked, n.openBrace + 1, n.closeBrace, 'label')
       const cellsProp = extractAngleProp(source, masked, n.openBrace + 1, n.closeBrace, '#binding-cells')

@@ -183,3 +183,15 @@ test('behavior edit, add, and delete splice round-trips cleanly', () => {
   assert.equal(reparsed.behaviors.some((b) => b.name === 'my_morph'), true)
   assert.throws(() => validateBehaviorBlock('broken { compatible = "x";'))
 })
+
+test('parseKeymap uses devicetree label over node name for behaviors', () => {
+  const withDistinctLabel = source.replace(
+    'behaviors {',
+    'behaviors {\n        foo: bar {\n            compatible = "zmk,behavior-mod-morph";\n            #binding-cells = <0>;\n            bindings = <&kp A>, <&kp B>;\n            mods = <(MOD_LSFT|MOD_RSFT)>;\n        };',
+  )
+  const model = parseKeymap(withDistinctLabel)
+  const found = model.behaviors.find((b) => b.name === 'foo')
+  assert.ok(found)
+  assert.equal(found.ref, '&foo')
+  assert.equal(model.behaviors.some((b) => b.name === 'bar'), false)
+})

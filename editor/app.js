@@ -29,6 +29,7 @@ import {
   addBehaviorBlock,
   updateBehaviorBlock,
   deleteBehaviorBlock,
+  applyDraft,
   undo,
   redo,
   getSplicedText,
@@ -413,6 +414,8 @@ function renderComboStrip() {
 }
 
 function renderStatus() {
+  elStatusMsg.textContent = msgText
+  elStatusMsg.className = `status-msg${msgIsErr ? ' err' : ''}`
   if (!state) return
   let pillLabel = mode
   let pillClass = 'mode-pill'
@@ -441,8 +444,6 @@ function renderStatus() {
     mode === 'combo-pick' && comboPick
       ? `pick ${comboPick.name}: <${[...comboPick.keyPositions].sort((a, b) => a - b).join(' ')}>  Space toggle  s hint  Enter confirm  Esc cancel`
       : `${binding?.raw ?? ''}${comboHint}`
-  elStatusMsg.textContent = msgText
-  elStatusMsg.className = `status-msg${msgIsErr ? ' err' : ''}`
   elStatusYank.textContent = state.yankReg ? `y: ${state.yankReg}` : ''
 }
 
@@ -913,8 +914,9 @@ function openBindingPicker(opts) {
           showRaw()
           return true
         }
-        if (e.altKey) {
-          const hit = MOD_WRAPPERS.find((m) => m.key === e.key.toLowerCase())
+        if (e.altKey && !e.ctrlKey && !e.metaKey) {
+          const codeKey = e.code?.startsWith('Key') ? e.code.slice(3).toLowerCase() : ''
+          const hit = MOD_WRAPPERS.find((m) => m.key === codeKey || m.key === e.key.toLowerCase())
           if (hit) {
             if (activeMods.has(hit.id)) activeMods.delete(hit.id)
             else activeMods.add(hit.id)
@@ -1708,15 +1710,6 @@ function openLayersPalette() {
         })
         return true
       }
-      if (e.key === 'x') {
-        if (clearLayer(state, idx, '&trans')) {
-          persistDraft()
-          setMessage(`cleared ${layer.label} to &trans`)
-          renderAll()
-          ctx.refresh()
-        }
-        return true
-      }
       if (e.ctrlKey && e.key.toLowerCase() === 'x') {
         try {
           deleteLayer(state, idx)
@@ -1726,6 +1719,15 @@ function openLayersPalette() {
           ctx.refresh()
         } catch (err) {
           ctx.setError(err.message)
+        }
+        return true
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'x') {
+        if (clearLayer(state, idx, '&trans')) {
+          persistDraft()
+          setMessage(`cleared ${layer.label} to &trans`)
+          renderAll()
+          ctx.refresh()
         }
         return true
       }
@@ -1915,14 +1917,7 @@ function checkDraftBanner() {
     'restore draft',
     () => {
       try {
-        state = createState({
-          baselineText: draft,
-          info: state.info,
-          drawerConfig: state.drawerConfig,
-          sourceLabel: state.sourceLabel,
-          writable: state.writable,
-        })
-        state.dirtyLayerStruct = true
+        applyDraft(state, draft)
         hideBanner()
         renderAll()
         setMessage('restored saved draft')
@@ -1944,6 +1939,7 @@ function applyLoaded(loaded, adapter) {
     writable: loaded.writable,
   })
   renderAll()
+  hideBanner()
   checkDraftBanner()
 }
 
@@ -1955,7 +1951,6 @@ async function handleOpenDir() {
   try {
     const loaded = await adapters.filesystem.openDirectory()
     applyLoaded(loaded, adapters.filesystem)
-    hideBanner()
     setMessage(`opened ${loaded.sourceLabel}`)
   } catch (err) {
     if (err.name !== 'AbortError') setMessage(err.message, true, 6000)
@@ -1970,7 +1965,6 @@ async function handleReconnect(requestPrompt) {
       return false
     }
     applyLoaded(loaded, adapters.filesystem)
-    hideBanner()
     setMessage(`reconnected ${loaded.sourceLabel}`)
     return true
   } catch (err) {
@@ -2385,6 +2379,7 @@ async function boot() {
     const loaded = await adapters.static.load()
     applyLoaded(loaded, adapters.static)
   } catch (err) {
+    elSourceBadge.textContent = 'load error'
     setMessage(`failed to load defaults: ${err.message}`, true, 0)
     return
   }
