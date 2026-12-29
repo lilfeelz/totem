@@ -19,6 +19,7 @@
 #define NAV  1
 #define SYM  2
 #define FUN  3
+#define EDIT 4
 
 &caps_word { continue-list = <UNDERSCORE BACKSPACE DELETE LEFT_ARROW DOWN_ARROW UP_ARROW RIGHT_ARROW HOME END PAGE_DOWN PAGE_UP MINUS LEFT_SHIFT RIGHT_SHIFT>; };
 
@@ -32,15 +33,15 @@
     combos {
         compatible = "zmk,combos";
 
-        enter {
-            bindings = <&kp RET>;
-            key-positions = <16 17>;
+        bs_df {
+            bindings = <&bs_tap EDIT BACKSPACE>;
+            key-positions = <12 13>;
             layers = <0>;
         };
 
-        bs_df {
-            bindings = <&bwd_dwd>;
-            key-positions = <12 13>;
+        bs_jk {
+            bindings = <&bs_tap EDIT BACKSPACE>;
+            key-positions = <16 17>;
             layers = <0>;
         };
 
@@ -108,13 +109,14 @@
             mods = <(MOD_RGUI|MOD_LGUI)>;
         };
 
-        bwd_dwd: bwd_dwd {
-            compatible = "zmk,behavior-mod-morph";
-            label = "BWD_DWD";
-            bindings = <&kp LA(BACKSPACE)>, <&kp LA(DEL)>;
+        bs_tap: bs_tap {
+            compatible = "zmk,behavior-hold-tap";
+            label = "BS_TAP";
+            bindings = <&mo>, <&kp>;
 
-            #binding-cells = <0>;
-            mods = <(MOD_LSFT|MOD_RSFT)>;
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <150>;
         };
 
         shift_lock: shift_lock {
@@ -154,7 +156,7 @@
               &kp Q  &kp W  &kp E           &kp R               &kp T        &kp Y      &kp U         &kp I             &kp O          &kp P
               &kp A  &kp S  &kp D           &kp F               &kp G        &kp H      &kp J         &kp K             &kp L          &mt LC(LA(LEFT_GUI)) SLASH
 &shift_lock FUN LSHIFT  &kp Z  &kp X  &kp C           &kp V               &kp B        &kp N      &kp M         &comma_semicolon  &period_colon  &kp MINUS                   &shift_lock FUN LSHIFT
-                            &sk LEFT_SHIFT  &lt 1 BACKSPACE  &kp SPACE    &kp SPACE  &lt 2 ESCAPE  &sk RIGHT_SHIFT
+                            &sk LEFT_SHIFT  &lt 1 RET  &kp SPACE    &kp SPACE  &lt 2 ESCAPE  &sk RIGHT_SHIFT
             >;
         };
 
@@ -182,6 +184,15 @@
         &out OUT_TOG  &none         &kp C_BRI_DEC  &kp C_BRIGHTNESS_INC  &kp F11       &kp F12     &kp C_VOLUME_DOWN  &kp C_VOLUME_UP  &kp C_MUTE    &out OUT_TOG
 &trans  &bt BT_SEL 3  &bt BT_SEL 2  &bt BT_SEL 1   &bt BT_SEL 0          &bt BT_CLR    &bt BT_CLR  &bt BT_SEL 0       &bt BT_SEL 1     &bt BT_SEL 2  &bt BT_SEL 3  &trans
                                     &none          &none                 &none         &none       &none              &none
+            >;
+        };
+
+        edit {
+            bindings = <
+          &trans    &trans    &trans    &trans    &trans     &trans   &trans    &trans    &trans    &trans
+          &trans    &kp LALT  &kp BACKSPACE  &kp DELETE  &trans   &trans   &kp BACKSPACE  &kp DELETE  &kp LALT  &trans
+&trans  &trans  &trans      &trans    &trans      &trans   &trans   &trans    &trans    &trans    &trans    &trans
+                    &trans    &trans    &trans    &trans     &trans   &trans
             >;
         };
     };

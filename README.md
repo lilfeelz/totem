@@ -4,7 +4,7 @@
 # TOTEM ZMK Configuration
 
 ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM), a 38-key split
-column-staggered keyboard on Seeed XIAO BLE (nRF52840). Four layers: BASE, NAV, SYM, FUN.
+column-staggered keyboard on Seeed XIAO BLE (nRF52840). Five layers: BASE, NAV, SYM, FUN, EDIT.
 
 The keymap is drawn at [docs.lilfeelz.org/totem](https://docs.lilfeelz.org/totem/).
 The visual editor is published at [docs.lilfeelz.org/totem/editor/](https://docs.lilfeelz.org/totem/editor/) (enable `brave://flags/#file-system-access-api` in Brave for direct disk saves; clipboard, paste, drag-drop, and download work without it). Keyboard highlights: `Left`/`Right` jump halves, `H`/`L`/`[`/`]`/`1`-`9` switch layers, `hjkl` move keys, `s` hints, `Enter` edit, `.` repeat, `g c` combos, `g b` behaviors, `g l` layers, `g r` raw labels, `g d` diff, `:paste`/`:copy`/`:source`.
